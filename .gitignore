@@ -1,0 +1,22 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+.venv/
+venv/
+
+# Working data: game files and anything extracted from them.
+*.MES
+*.CRX
+*.CRM
+advdata/
+iso/
+rows.jsonl
+db.jsonl
+inventory.json
+*.png
+!examples/*.png

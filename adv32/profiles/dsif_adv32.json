@@ -1,0 +1,45 @@
+{
+  "id": "dsif_adv32",
+  "name": "DalSegno / DSIF ADV32",
+  "version_prefix": "a1a100",
+  "header_size": 3,
+  "label_flag_mask": 255,
+  "label_offset_mask": 16777215,
+  "ranges": [
+    {"start": 0, "end": 1, "kind": "nop"},
+    {"start": 1, "end": 57, "kind": "param2"},
+    {"start": 57, "end": 65, "kind": "paramstr"},
+    {"start": 65, "end": 95, "kind": "str"},
+    {"start": 95, "end": 100, "kind": "text"},
+    {"start": 100, "end": 256, "kind": "words4"}
+  ],
+  "layouts": {
+    "nop": {"fixed_size": 1},
+    "param2": {"fixed_size": 3},
+    "paramstr": {"prefix_size": 2, "text_offset": 2},
+    "str": {"prefix_size": 1, "text_offset": 1},
+    "text": {"prefix_size": 1, "text_offset": 1},
+    "choice_text": {"prefix_size": 1, "text_offset": 1},
+    "words4": {"fixed_size": 9}
+  },
+  "text_opcodes": [95, 96, 97, 98, 99],
+  "speaker_opcodes": [98],
+  "obfuscated_kinds": ["text", "choice_text"],
+  "context_rules": [
+    {
+      "opcode": 100,
+      "when": "previous_command_opcode_is_85",
+      "kind": "choice_text",
+      "confidence": "confirmed",
+      "reason": "Opcode 0x64 directly after a 0x55 label command stores the visible option text as obfuscated CP932, not a 9-byte word command."
+    }
+  ],
+  "setstr_limit": 260,
+  "box_lines": 3,
+  "box_cells": 39,
+  "notes": {
+    "label_dialect": "6-byte label table (u32 offset+flags, u16 id); a 4-byte dialect exists and is detected on read",
+    "speaker_opcode": "0x62 stores the speaker name, 0x63 the dialogue body",
+    "opcode_0x64": "Context dependent. Never reinterpret globally: doing so shifts every command index and breaks translation keys."
+  }
+}
