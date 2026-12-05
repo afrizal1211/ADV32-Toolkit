@@ -3,6 +3,9 @@
 Standalone tools for inspecting, extracting, translating, rebuilding and
 validating the resources of ADV32 / DalSegno visual novels.
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
+
 ## Introduction
 
 ADV32 is the scripting and graphics container family used by a number of
