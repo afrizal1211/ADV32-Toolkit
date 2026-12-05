@@ -15,8 +15,9 @@ can tell a fact from a guess.
 - The scanner records one level per file.
 - The MES reader records `confirmed` on a command interpreted by a context rule
   and leaves the flat classification on everything else.
-- A `variant` graphics layout is not a confidence level; it says the packing is
-  not understood, which is a stronger statement than any level here.
+- A graphics file that will not decode is a parse failure, not a confidence
+  level. Every shipping CRX in the reference game decodes, so a failure now
+  means the file is damaged or was produced by a different toolchain.
 
 ## Why it matters
 

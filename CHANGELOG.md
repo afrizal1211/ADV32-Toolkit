@@ -20,8 +20,10 @@ First release.
   checker for unencodable text, oversized payloads and dropped control codes.
 - Rebuild pipeline that re-parses its own output and refuses to write a file
   whose structure changed.
-- CRX graphics reader (BGR24, per-row padding byte, horizontal delta), PNG
-  export without an image library, and a re-encoder.
+- CRX graphics reader: 8 `u16` header fields, optional palette and registry
+  blocks, 24/32/8bpp colour depth, and the five per-row filters (horizontal,
+  vertical, both diagonals, per-channel run-length). PNG export without an image
+  library, and a re-encoder that emits filter 0.
 - PE reader: sections, resources, ASCII strings, offset/VA mapping, checksum.
 - Game directory scanner with per-file confidence levels and duplicate detection.
 - CLI with `scan`, `mes`, `extract`, `translate`, `build`, `validate`, `crx`,
@@ -29,8 +31,7 @@ First release.
 
 ### Known limits
 
-- CRX files that store a different pixel packing are reported as `variant` and
-  are neither exported nor rebuilt. In one shipping game this is 140 of 789
-  graphics, all CG and event frames.
+- `compression == 1` (a custom LZ77 stream) is not implemented. No file in the
+  reference game uses it.
 - A handful of payloads in shipping scripts contain byte pairs that are not
   valid CP932. They decode to U+FFFD and are left untouched on rebuild.
