@@ -47,10 +47,10 @@ the rest.
 
 ## Verified coverage
 
-All 789 CRX files in the reference game decode with these rules and consume
-their decompressed stream exactly. 678 are 24bpp, 111 are 32bpp. Filter
-histogram over all rows: `0` 198786, `1` 272502, `2` 34183, `3` 29475, `4`
-27969.
+All 791 CRX files in the reference game decode with these rules and consume
+their decompressed stream exactly. 678 are 24bpp, 111 are 32bpp, and two use a
+lowercase extension that a case-sensitive glob misses. Filter histogram over all
+rows: `0` 198786, `1` 272502, `2` 34183, `3` 29475, `4` 27969.
 
 The reconstruction was checked byte-for-byte against an independent C decoder
 on samples covering every filter and both colour depths.
