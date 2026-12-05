@@ -246,7 +246,59 @@ def _rle(data: bytes, position: int, width: int, pixel: int, out: memoryview) ->
     return position
 
 
-def decode_pixels(image: CrxImage, *, consumed: list[int] | None = None) -> bytes:
+def walk_rows(image: CrxImage) -> int:
+    """Validate the row stream and return how many body bytes it uses.
+
+    This skips the pixel arithmetic, so a survey can confirm that a body is
+    fully accounted for without paying to reconstruct it.
+    """
+    header = image.header
+    stride = header.row_stride
+    data = image.data
+    position = 0
+    for row in range(header.height):
+        if position >= len(data):
+            raise FormatError(f"CRX body ends at row {row} of {header.height}")
+        control = data[position]
+        position += 1
+        if control == 4:
+            try:
+                position = _rle_span(data, position, header.width, header.bytes_per_pixel)
+            except IndexError as exc:
+                raise FormatError(f"CRX row {row} runs past the end of the body") from exc
+        elif control in (0, 1, 2, 3):
+            position += stride
+        else:
+            raise FormatError(f"CRX row {row} uses unknown filter {control}")
+        if position > len(data):
+            raise FormatError(f"CRX row {row} runs past the end of the body")
+    return position
+
+
+def _rle_span(data: bytes, position: int, width: int, pixel: int) -> int:
+    """Skip one run-length encoded row without expanding it."""
+    for _ in range(pixel):
+        left = width
+        value = data[position]
+        position += 1
+        while left > 0:
+            left -= 1
+            if left == 0:
+                break
+            following = data[position]
+            position += 1
+            if value == following:
+                left -= data[position]
+                position += 1
+                if left > 0:
+                    value = data[position]
+                    position += 1
+            else:
+                value = following
+    return position
+
+
+def decode_pixels(image: CrxImage) -> bytes:
     """Return tightly packed pixels: BGR24, or BGRA32 for 32bpp images."""
     header = image.header
     stride = header.row_stride
@@ -296,8 +348,6 @@ def decode_pixels(image: CrxImage, *, consumed: list[int] | None = None) -> byte
             raise FormatError(f"CRX row {row} uses unknown filter {control}")
         if position > len(data):
             raise FormatError(f"CRX row {row} runs past the end of the body")
-    if consumed is not None:
-        consumed[0] = position
     return bytes(out)
 
 
@@ -314,16 +364,13 @@ def analyze(data: bytes) -> CrxImage:
     body = decompress(data)
     notes: list[str] = []
     image = CrxImage(header=header, data=body, layout=_layout_name(header), notes=notes)
-    consumed = [0]
-    decoded = decode_pixels(image, consumed=consumed)
-    trailing = len(body) - consumed[0]
+    consumed = walk_rows(image)
+    trailing = len(body) - consumed
     if trailing:
         notes.append(f"{trailing} trailing byte(s) after the last row")
     image.trailing_bytes = trailing
     if header.canvas_width or header.canvas_height:
         notes.append(f"registered on a {header.canvas_width}x{header.canvas_height} canvas")
-    if len(decoded) != header.width * header.height * header.bytes_per_pixel:
-        raise FormatError("CRX decoded to the wrong number of bytes")
     return image
 
 
